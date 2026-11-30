@@ -1,0 +1,108 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nct-standalone-integrator
+spec:
+  replicas: {{ .Values.replicas.integrator }}
+  selector:
+    matchLabels:
+      app: nct-standalone-integrator
+  template:
+    metadata:
+      labels:
+        app: nct-standalone-integrator
+        timestamp: {{ now | unixEpoch | quote }}
+    spec:
+      containers:
+        - name: nct-standalone-integrator
+          image: registry.noctuai.com/nct/nct-standalone-integrator:{{ .Values.integrator.version }}
+          env:
+            - name: JDBC_URL
+              value: jdbc:postgresql://{{ .Values.postgresql.fullnameOverride }}:{{ .Values.postgresql.containerPorts.postgresql }}/{{ .Values.integrator.db.name }}
+            - name: JDBC_USER
+              value: {{ .Values.integrator.db.username }}
+            - name: JDBC_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.postgresql.auth.existingSecret }}
+                  key: app-password
+            - name: FLYWAY_USER
+              value: {{ .Values.integrator.flyway.username }}
+            - name: FLYWAY_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.postgresql.auth.existingSecret }}
+                  key: flyway-password
+            - name: KAFKA_BOOTSTRAP_ADDRESS
+              value: "{{ .Values.kafka.fullnameOverride }}:{{ .Values.kafka.containerPorts.client }}"
+            - name: KAFKA_CONSUMER_GROUP_ID
+              value: {{ .Values.integrator.kafka.groupId }}
+            - name: TELEMETRY_TOPIC
+              value: {{ .Values.integrator.topics.telemetry }}
+            - name: VPA_HEARTBEAT_TOPIC
+              value: {{ .Values.integrator.topics.vpaHeartbeat }}
+            - name: VPA_START_TOPIC
+              value: {{ .Values.integrator.topics.vpaStart }}
+            - name: VPA_STREAM_STATUS_TOPIC
+              value: {{ .Values.integrator.topics.vpaStreamStatus }}
+            - name: VPA_ANALYTICS_SETTINGS_TOPIC
+              value: {{ .Values.integrator.topics.vpaAnalyticsSettings }}
+            - name: VPA_POISON_PILL_TOPIC
+              value: {{ .Values.integrator.topics.vpaPoisonPill }}
+            - name: VPA_ERROR_TOPIC
+              value: {{ .Values.integrator.topics.vpaError }}
+            - name: LICENSE_FILE_PATH
+              value: "{{ .Values.licensePath }}/license.nct"
+            - name: MQTT_SERVER
+              value: {{ .Values.integrator.mqtt.server }}
+            - name: JWT_SECRET
+              value: {{ required "Set integrator.jwt.secret" .Values.integrator.jwt.secret | quote }}
+            - name: ADMIN_EMAIL
+              value: {{ .Values.integrator.admin.email }}
+            - name: ADMIN_FIRST_NAME
+              value: {{ .Values.integrator.admin.firstName }}
+            - name: ADMIN_LAST_NAME
+              value: {{ .Values.integrator.admin.lastName }}
+            - name: ADMIN_PASSWORD
+              value: {{ required "Set integrator.admin.password" .Values.integrator.admin.password | quote }}
+            - name: ADMIN_PASSWORD_CHANGE
+              value: {{ .Values.integrator.admin.mustChangePassword | quote }}
+            - name: WEB_RTC_STREAMER_URL
+              value: {{ .Values.integrator.rtspStreamer.api.url }}
+            - name: WEB_RTC_STREAM_ADD_ENDPOINT
+              value: {{ .Values.integrator.rtspStreamer.api.streamAddEndpoint }}
+            - name: WEB_RTC_STREAM_REMOVE_ENDPOINT
+              value: {{ .Values.integrator.rtspStreamer.api.streamRemoveEndpoint }}
+            - name: FFPROBE_VERIFICATION_TIMEOUT
+              value: {{ .Values.integrator.ffprobe.timeoutMicroseconds }}
+          volumeMounts:
+            - name: nct-license-volume
+              mountPath: {{ .Values.licensePath }}
+
+      volumes:
+        - name: nct-license-volume
+          secret:
+            secretName: nct-license-secret
+            optional: false
+
+      imagePullSecrets:
+        - name: regcred
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nct-standalone-integrator
+  annotations:
+    service.beta.kubernetes.io/azure-load-balancer-internal: "true"
+spec:
+  type: LoadBalancer
+  externalIPs:
+    - {{ .Values.externalIP }}
+  loadBalancerIP: {{ .Values.externalIP }}
+  selector:
+    app: nct-standalone-integrator
+  ports:
+    - name: web
+      port: 8080
+      targetPort: 8080
+      protocol: TCP

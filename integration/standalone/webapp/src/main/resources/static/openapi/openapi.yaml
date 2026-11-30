@@ -1,0 +1,1189 @@
+openapi: 3.0.1
+info:
+  title: Standalone backend API
+  description: Noctuai Standalone application main backend API
+  version: 1.0.0
+  license:
+    name: AGPL-3.0-only
+    url: https://www.gnu.org/licenses/agpl-3.0.html
+  x-commercial-license: Enterprise
+servers:
+  - url: http://localhost:8080
+tags:
+  - name: Stream
+    description: Operations related to streams
+  - name: Analytics
+    description: Operations related to analytics
+  - name: Analytics eventing settings
+    description: Operations related to analytics eventing settings
+  - name: Available analytics
+    description: Operations related to available analytics
+
+paths:
+  /stream:
+    get:
+      tags:
+        - Stream
+      summary: Get list of added streams.
+      operationId: getStreams
+      responses:
+        200:
+          description: List of streams
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StreamResponse'
+        400:
+          $ref: '#/components/responses/BadRequest'
+        401:
+          $ref: '#/components/responses/Unauthorized'
+        404:
+          $ref: '#/components/responses/NotFound'
+        500:
+          $ref: '#/components/responses/InternalServerError'
+
+    post:
+      tags:
+        - Stream
+      summary: Add new stream.
+      operationId: addStream
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewStreamRequest'
+        required: true
+      responses:
+        200:
+          description: Stream information
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StreamResponse'
+        400:
+          $ref: '#/components/responses/BadRequest'
+        401:
+          $ref: '#/components/responses/Unauthorized'
+        403:
+          $ref: '#/components/responses/Forbidden'
+        500:
+          $ref: '#/components/responses/InternalServerError'
+
+  /stream/{streamId}:
+    get:
+      tags:
+        - Stream
+      summary: Get information about stream.
+      operationId: getStream
+      parameters:
+        - $ref: '#/components/parameters/StreamId'
+      responses:
+        200:
+          description: Stream information
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StreamResponse'
+        400:
+          $ref: '#/components/responses/BadRequest'
+        401:
+          $ref: '#/components/responses/Unauthorized'
+        404:
+          $ref: '#/components/responses/NotFound'
+        403:
+          $ref: '#/components/responses/Forbidden'
+        500:
+          $ref: '#/components/responses/InternalServerError'
+
+    delete:
+      tags:
+        - Stream
+      summary: Delete stream.
+      operationId: deleteStream
+      parameters:
+        - $ref: '#/components/parameters/StreamId'
+      responses:
+        204:
+          description: Stream deleted successfully
+        400:
+          $ref: '#/components/responses/BadRequest'
+        401:
+          $ref: '#/components/responses/Unauthorized'
+        403:
+          $ref: '#/components/responses/Forbidden'
+        404:
+          $ref: '#/components/responses/NotFound'
+        500:
+          $ref: '#/components/responses/InternalServerError'
+
+    patch:
+      tags:
+        - Stream
+      summary: Update stream.
+      operationId: updateStream
+      parameters:
+        - $ref: '#/components/parameters/StreamId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateStreamRequest'
+        required: true
+      responses:
+        200:
+          description: Updated stream
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StreamResponse'
+        400:
+          $ref: '#/components/responses/BadRequest'
+        401:
+          $ref: '#/components/responses/Unauthorized'
+        403:
+          $ref: '#/components/responses/Forbidden'
+        404:
+          $ref: '#/components/responses/NotFound'
+        500:
+          $ref: '#/components/responses/InternalServerError'
+
+  /stream/{streamId}/analytics:
+    put:
+      tags:
+        - Analytics
+      summary: Update analytics parameters.
+      operationId: updateAnalytics
+      parameters:
+        - $ref: '#/components/parameters/StreamId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnalyticsUpdateRequest'
+      responses:
+        200:
+          description: Typed analytics info
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyticsResponse'
+        400:
+          $ref: '#/components/responses/BadRequest'
+        401:
+          $ref: '#/components/responses/Unauthorized'
+        403:
+          $ref: '#/components/responses/Forbidden'
+        404:
+          $ref: '#/components/responses/NotFound'
+        500:
+          $ref: '#/components/responses/InternalServerError'
+
+  /stream/{streamId}/analytics/{analyticsType}:
+    get:
+      tags:
+        - Analytics
+      summary: Get analytics with given type for stream.
+      operationId: getAnalytics
+      parameters:
+        - $ref: '#/components/parameters/StreamId'
+        - $ref: '#/components/parameters/AnalyticsTypeParam'
+      responses:
+        200:
+          description: Typed analytics info
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyticsResponse'
+        400:
+          $ref: '#/components/responses/BadRequest'
+        401:
+          $ref: '#/components/responses/Unauthorized'
+        403:
+          $ref: '#/components/responses/Forbidden'
+        404:
+          $ref: '#/components/responses/NotFound'
+        500:
+          $ref: '#/components/responses/InternalServerError'
+
+    patch:
+      tags:
+        - Analytics
+      summary: Enable/disable analytics for stream.
+      operationId: switchAnalyticsState
+      parameters:
+        - $ref: '#/components/parameters/StreamId'
+        - $ref: '#/components/parameters/AnalyticsTypeParam'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SwitchAnalyticsRequest'
+        required: true
+      responses:
+        200:
+          description: Information about enabled analytics types for stream
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SwitchAnalyticsResponse'
+        400:
+          $ref: '#/components/responses/BadRequest'
+        401:
+          $ref: '#/components/responses/Unauthorized'
+        403:
+          $ref: '#/components/responses/Forbidden'
+        404:
+          $ref: '#/components/responses/NotFound'
+        500:
+          $ref: '#/components/responses/InternalServerError'
+
+  /stream/{streamId}/analytics/{analyticsType}/settings:
+    get:
+      tags:
+        - Analytics eventing settings
+      summary: Get eventing settings for analytics and stream.
+      operationId: getEventingSettings
+      parameters:
+        - $ref: '#/components/parameters/StreamId'
+        - $ref: '#/components/parameters/AnalyticsTypeParam'
+      responses:
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    put:
+      tags:
+        - Analytics eventing settings
+      summary: Update eventing settings for analytics and stream.
+      operationId: updateEventingSettings
+      parameters:
+        - $ref: '#/components/parameters/StreamId'
+        - $ref: '#/components/parameters/AnalyticsTypeParam'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnalyticsEventingSettingsResponse'
+        required: true
+      responses:
+        '200':
+          description: Analytics event generation settings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyticsEventingSettingsResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /stream/{streamId}/analytics/{analyticsType}/metadata:
+    get:
+      tags:
+        - Analytics
+      summary: Get metadata for given type for stream.
+      operationId: getAnalyticsMetadata
+      parameters:
+        - $ref: '#/components/parameters/StreamId'
+        - $ref: '#/components/parameters/AnalyticsTypeParam'
+      responses:
+        200:
+          description: Typed analytics metadata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyticsMetadataResponse'
+        400:
+          $ref: '#/components/responses/BadRequest'
+        401:
+          $ref: '#/components/responses/Unauthorized'
+        404:
+          $ref: '#/components/responses/NotFound'
+        500:
+          $ref: '#/components/responses/InternalServerError'
+
+  /tags:
+    post:
+      tags:
+        - Tags
+      summary: Create new tag
+      operationId: createTag
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateStreamTagRequest'
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StreamTagResponse'
+        400:
+          $ref: '#/components/responses/BadRequest'
+        401:
+          $ref: '#/components/responses/Unauthorized'
+        500:
+          $ref: '#/components/responses/InternalServerError'
+
+    get:
+      tags:
+        - Tags
+      summary: Get detailed view of all tags
+      operationId: getAllTags
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AllStreamTagsResponse'
+        401:
+          $ref: '#/components/responses/Unauthorized'
+        500:
+          $ref: '#/components/responses/InternalServerError'
+
+  /tags/{tagId}:
+    get:
+      tags:
+        - Tags
+      summary: Get detailed information of given tag
+      operationId: getTag
+      parameters:
+        - $ref: '#/components/parameters/TagId'
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StreamTagDetailedResponse'
+        400:
+          $ref: '#/components/responses/BadRequest'
+        401:
+          $ref: '#/components/responses/Unauthorized'
+        404:
+          $ref: '#/components/responses/NotFound'
+        500:
+          $ref: '#/components/responses/InternalServerError'
+
+    put:
+      tags:
+        - Tags
+      summary: Update given tag
+      operationId: updateTag
+      parameters:
+        - $ref: '#/components/parameters/TagId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateStreamTagRequest'
+      responses:
+        204:
+          description: No content
+        400:
+          $ref: '#/components/responses/BadRequest'
+        401:
+          $ref: '#/components/responses/Unauthorized'
+        404:
+          $ref: '#/components/responses/NotFound'
+        500:
+          $ref: '#/components/responses/InternalServerError'
+
+    delete:
+      tags:
+        - Tags
+      summary: Delete tag by given id
+      operationId: deleteTag
+      parameters:
+        - $ref: '#/components/parameters/TagId'
+      responses:
+        204:
+          description: No content
+        401:
+          $ref: '#/components/responses/Unauthorized'
+        404:
+          $ref: '#/components/responses/NotFound'
+        403:
+          $ref: '#/components/responses/Forbidden'
+        500:
+          $ref: '#/components/responses/InternalServerError'
+
+components:
+  schemas:
+    ExceptionResponse:
+      required:
+        - description
+        - errorId
+      type: object
+      properties:
+        id:
+          type: string
+        errorId:
+          type: string
+          format: uuid
+        description:
+          type: string
+
+    DecimalFraction:
+      type: number
+      minimum: 0.1
+      maximum: 1.0
+
+    AnalyticsType:
+      type: string
+      enum:
+        - FallDetection
+        - BedExit
+        - PPE
+        - FireSmoke
+        - FireSmokeTunnel
+        - FlareInspection
+        - IntruderDetection
+
+    StreamResponse:
+      required:
+        - enabledAnalytics
+        - assignedTags
+        - id
+        - name
+        - passwordExists
+        - status
+        - url
+        - vpaStreamId
+      type: object
+      properties:
+        id:
+          type: string
+        vpaStreamId:
+          type: string
+        name:
+          type: string
+        url:
+          type: string
+        username:
+          type: string
+        passwordExists:
+          type: boolean
+        status:
+          $ref: '#/components/schemas/StreamStatus'
+        enabledAnalytics:
+          type: array
+          items:
+            $ref: '#/components/schemas/AnalyticsType'
+        assignedTags:
+          type: array
+          items:
+            $ref: '#/components/schemas/StreamTagResponse'
+
+    UpdateStreamRequest:
+      required:
+        - name
+        - newTagsIds
+        - removedTagsIds
+        - url
+      type: object
+      properties:
+        name:
+          maxLength: 255
+          minLength: 1
+          type: string
+        url:
+          maxLength: 511
+          minLength: 1
+          type: string
+        username:
+          maxLength: 255
+          minLength: 0
+          type: string
+        password:
+          maxLength: 255
+          minLength: 0
+          type: string
+        newTagsIds:
+          type: array
+          default: [ ]
+          items:
+            type: string
+            format: uuid
+        removedTagsIds:
+          type: array
+          default: [ ]
+          items:
+            type: string
+            format: uuid
+
+    NewStreamRequest:
+      required:
+        - name
+        - selectedAnalytics
+        - url
+        - assignedTagsIds
+      type: object
+      properties:
+        name:
+          maxLength: 255
+          minLength: 1
+          type: string
+        url:
+          maxLength: 511
+          minLength: 1
+          type: string
+        username:
+          maxLength: 255
+          minLength: 0
+          type: string
+        password:
+          maxLength: 255
+          minLength: 0
+          type: string
+        selectedAnalytics:
+          type: array
+          items:
+            $ref: '#/components/schemas/AnalyticsType'
+        assignedTagsIds:
+          type: array
+          default: [ ]
+          items:
+            type: string
+            format: uuid
+
+    StreamStatus:
+      type: string
+      enum:
+        - DISCONNECTED
+        - CONNECTING
+        - CONNECTED
+
+    AnalyticsUpdateRequest:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/AnalyticsType'
+      required:
+        - type
+      discriminator:
+        propertyName: type
+        mapping:
+          FallDetection: '#/components/schemas/FallDetectionAnalyticsUpdateRequest'
+          BedExit: '#/components/schemas/BedExitAnalyticsUpdateRequest'
+          PPE: '#/components/schemas/PPEAnalyticsUpdateRequest'
+          FireSmoke: '#/components/schemas/FireBasedAnalyticsUpdateRequest'
+          FireSmokeTunnel: '#/components/schemas/FireBasedAnalyticsUpdateRequest'
+          FlareInspection: '#/components/schemas/FireBasedAnalyticsUpdateRequest'
+          IntruderDetection: '#/components/schemas/IntruderDetectionAnalyticsUpdateRequest'
+      oneOf:
+        - $ref: '#/components/schemas/FallDetectionAnalyticsUpdateRequest'
+        - $ref: '#/components/schemas/BedExitAnalyticsUpdateRequest'
+        - $ref: '#/components/schemas/PPEAnalyticsUpdateRequest'
+        - $ref: '#/components/schemas/FireBasedAnalyticsUpdateRequest'
+        - $ref: '#/components/schemas/IntruderDetectionAnalyticsUpdateRequest'
+
+    BedExitAnalyticsUpdateRequest:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/AnalyticsType'
+        personThreshold:
+          $ref: '#/components/schemas/DecimalFraction'
+        headThreshold:
+          $ref: '#/components/schemas/DecimalFraction'
+        bedThreshold:
+          $ref: '#/components/schemas/DecimalFraction'
+        minBedExitSeconds:
+          type: integer
+        minBedEnterSeconds:
+          type: integer
+      required:
+        - type
+        - bedThreshold
+        - headThreshold
+        - minBedEnterSeconds
+        - minBedExitSeconds
+        - personThreshold
+
+    FallDetectionAnalyticsUpdateRequest:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/AnalyticsType'
+        threshold:
+          $ref: '#/components/schemas/DecimalFraction'
+        detectorThreshold:
+          $ref: '#/components/schemas/DecimalFraction'
+        inclusionZones:
+          type: array
+          items:
+            $ref: '#/components/schemas/Zone'
+        exclusionZones:
+          type: array
+          items:
+            $ref: '#/components/schemas/Zone'
+      required:
+        - type
+        - detectorThreshold
+        - exclusionZones
+        - inclusionZones
+        - threshold
+
+    FireBasedAnalyticsUpdateRequest:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/AnalyticsType'
+        fireThreshold:
+          $ref: '#/components/schemas/DecimalFraction'
+        smokeThreshold:
+          $ref: '#/components/schemas/DecimalFraction'
+        roi:
+          type: array
+          items:
+            $ref: '#/components/schemas/Point'
+      required:
+        - type
+        - fireThreshold
+        - roi
+        - smokeThreshold
+
+    PPEAnalyticsUpdateRequest:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/AnalyticsType'
+        detectorThreshold:
+          $ref: '#/components/schemas/DecimalFraction'
+        vestThreshold:
+          $ref: '#/components/schemas/DecimalFraction'
+        hardHatThreshold:
+          $ref: '#/components/schemas/DecimalFraction'
+        inclusionZones:
+          type: array
+          items:
+            $ref: '#/components/schemas/Zone'
+        exclusionZones:
+          type: array
+          items:
+            $ref: '#/components/schemas/Zone'
+        trackedItems:
+          $ref: '#/components/schemas/PPETrackedItemsDTO'
+      required:
+        - type
+        - detectorThreshold
+        - exclusionZones
+        - hardHatThreshold
+        - inclusionZones
+        - trackedItems
+        - vestThreshold
+
+    IntruderDetectionAnalyticsUpdateRequest:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/AnalyticsType'
+        intruderDetectionThreshold:
+          $ref: '#/components/schemas/DecimalFraction'
+        inclusionZones:
+          type: array
+          items:
+            $ref: '#/components/schemas/Zone'
+      required:
+        - type
+        - intruderDetectionThreshold
+        - inclusionZones
+
+    AnalyticsResponse:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/AnalyticsType'
+      required:
+        - type
+      discriminator:
+        propertyName: type
+        mapping:
+          FallDetection: '#/components/schemas/FallDetectionAnalyticsResponse'
+          BedExit: '#/components/schemas/BedExitAnalyticsResponse'
+          PPE: '#/components/schemas/PPEAnalyticsResponse'
+          FireSmoke: '#/components/schemas/FireBasedAnalyticsResponse'
+          FireSmokeTunnel: '#/components/schemas/FireBasedAnalyticsResponse'
+          FlareInspection: '#/components/schemas/FlareInspectionAnalyticsResponse'
+          IntruderDetection: '#/components/schemas/IntruderDetectionAnalyticsResponse'
+      oneOf:
+        - $ref: '#/components/schemas/FallDetectionAnalyticsResponse'
+        - $ref: '#/components/schemas/BedExitAnalyticsResponse'
+        - $ref: '#/components/schemas/PPEAnalyticsResponse'
+        - $ref: '#/components/schemas/FireBasedAnalyticsResponse'
+        - $ref: '#/components/schemas/FlareInspectionAnalyticsResponse'
+        - $ref: '#/components/schemas/IntruderDetectionAnalyticsResponse'
+
+    BedExitAnalyticsResponse:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/AnalyticsType'
+        personThreshold:
+          $ref: '#/components/schemas/DecimalFraction'
+        headThreshold:
+          $ref: '#/components/schemas/DecimalFraction'
+        bedThreshold:
+          $ref: '#/components/schemas/DecimalFraction'
+        minBedExitSeconds:
+          type: integer
+        minBedEnterSeconds:
+          type: integer
+      required:
+        - type
+        - bedThreshold
+        - headThreshold
+        - minBedEnterSeconds
+        - minBedExitSeconds
+        - personThreshold
+
+    FallDetectionAnalyticsResponse:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/AnalyticsType'
+        threshold:
+          $ref: '#/components/schemas/DecimalFraction'
+        detectorThreshold:
+          $ref: '#/components/schemas/DecimalFraction'
+        inclusionZones:
+          type: array
+          items:
+            $ref: '#/components/schemas/Zone'
+        exclusionZones:
+          type: array
+          items:
+            $ref: '#/components/schemas/Zone'
+      required:
+        - type
+        - detectorThreshold
+        - exclusionZones
+        - inclusionZones
+        - threshold
+
+    FireBasedAnalyticsResponse:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/AnalyticsType'
+        fireThreshold:
+          $ref: '#/components/schemas/DecimalFraction'
+        smokeThreshold:
+          $ref: '#/components/schemas/DecimalFraction'
+        roi:
+          type: array
+          items:
+            $ref: '#/components/schemas/Point'
+      required:
+        - type
+        - fireThreshold
+        - roi
+        - smokeThreshold
+
+    FlareInspectionAnalyticsResponse:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/AnalyticsType'
+        fireThreshold:
+          $ref: '#/components/schemas/DecimalFraction'
+        smokeThreshold:
+          $ref: '#/components/schemas/DecimalFraction'
+        monitoringZones:
+          type: array
+          items:
+            $ref: '#/components/schemas/MonitoringZone'
+      required:
+        - type
+        - fireThreshold
+        - monitoringZones
+        - smokeThreshold
+
+    PPEAnalyticsResponse:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/AnalyticsType'
+        detectorThreshold:
+          $ref: '#/components/schemas/DecimalFraction'
+        vestThreshold:
+          $ref: '#/components/schemas/DecimalFraction'
+        hardHatThreshold:
+          $ref: '#/components/schemas/DecimalFraction'
+        inclusionZones:
+          type: array
+          items:
+            $ref: '#/components/schemas/Zone'
+        exclusionZones:
+          type: array
+          items:
+            $ref: '#/components/schemas/Zone'
+        trackedItems:
+          $ref: '#/components/schemas/PPETrackedItemsDTO'
+      required:
+        - type
+        - detectorThreshold
+        - exclusionZones
+        - hardHatThreshold
+        - inclusionZones
+        - trackedItems
+        - vestThreshold
+
+    IntruderDetectionAnalyticsResponse:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/AnalyticsType'
+        intruderDetectionThreshold:
+          $ref: '#/components/schemas/DecimalFraction'
+        inclusionZones:
+          type: array
+          items:
+            $ref: '#/components/schemas/Zone'
+      required:
+        - type
+        - intruderDetectionThreshold
+        - inclusionZones
+
+    AnalyticsMetadataResponse:
+      oneOf:
+        - $ref: '#/components/schemas/FallDetectionMetadataResponse'
+        - $ref: '#/components/schemas/FireMetadataResponse'
+        - $ref: '#/components/schemas/PPEMetadataResponse'
+        - $ref: '#/components/schemas/FlareInspectionMetadataResponse'
+        - $ref: '#/components/schemas/IntruderDetectionMetadataResponse'
+
+    FallDetectionMetadataResponse:
+      type: object
+      properties:
+        isFallDetected:
+          type: boolean
+        fallConfidence:
+          $ref: '#/components/schemas/DecimalFraction'
+        numberOfPeopleOnFrame:
+          type: integer
+      required:
+        - fallConfidence
+        - isFallDetected
+        - numberOfPeopleOnFrame
+
+    FireMetadataResponse:
+      type: object
+      properties:
+        isFireDetected:
+          type: boolean
+        fireConfidence:
+          $ref: '#/components/schemas/DecimalFraction'
+        isSmokeDetected:
+          type: boolean
+        smokeConfidence:
+          $ref: '#/components/schemas/DecimalFraction'
+      required:
+        - fireConfidence
+        - isFireDetected
+        - isSmokeDetected
+        - smokeConfidence
+
+    PPEMetadataResponse:
+      type: object
+      properties:
+        numberOfMissingHelmets:
+          type: integer
+        numberOfMissingVests:
+          type: integer
+        numberOfPeopleOnFrame:
+          type: integer
+      required:
+        - numberOfMissingHelmets
+        - numberOfMissingVests
+        - numberOfPeopleOnFrame
+
+    FlareInspectionMetadataResponse:
+      properties:
+        numberOfZones:
+          type: integer
+        numberOfZonesWithFire:
+          type: integer
+        numberOfZonesWithSmoke:
+          type: integer
+      required:
+        - numberOfZones
+        - numberOfZonesWithFire
+        - numberOfZonesWithSmoke
+
+    IntruderDetectionMetadataResponse:
+      type: object
+      properties:
+        detectionConfidence:
+          $ref: '#/components/schemas/DecimalFraction'
+        isIntrusionDetected:
+          type: boolean
+        numberOfPeopleOnFrame:
+          type: integer
+      required:
+        - numberOfPeopleOnFrame
+        - detectionConfidence
+        - isIntrusionDetected
+
+    MonitoringZone:
+      type: object
+      properties:
+        id:
+          type: string
+        zoneRectangle:
+          type: array
+          items:
+            $ref: '#/components/schemas/Point'
+      required:
+        - zoneRectangle
+        - id
+
+    Zone:
+      type: object
+      properties:
+        points:
+          type: array
+          items:
+            $ref: '#/components/schemas/Point'
+      required:
+        - points
+
+    Point:
+      type: object
+      properties:
+        x:
+          $ref: '#/components/schemas/DecimalFraction'
+        y:
+          $ref: '#/components/schemas/DecimalFraction'
+      required:
+        - x
+        - y
+
+    PPETrackedItemsDTO:
+      type: object
+      properties:
+        isVestTracked:
+          type: boolean
+        isHardHatTracked:
+          type: boolean
+      required:
+        - isHardHatTracked
+        - isVestTracked
+
+    SwitchAnalyticsRequest:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+      required:
+        - enabled
+
+    SwitchAnalyticsResponse:
+      type: object
+      properties:
+        enabledAnalytics:
+          type: array
+          items:
+            $ref: '#/components/schemas/AnalyticsType'
+      required:
+        - enabledAnalytics
+
+    CreateStreamTagRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Tag's name, must be unique
+        description:
+          type: string
+      required:
+        - name
+        - description
+
+    StreamTagResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+      required:
+        - id
+        - name
+        - description
+
+    AllStreamTagsResponse:
+      type: object
+      properties:
+        tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/StreamTagDetailedResponse'
+      required:
+        - tags
+
+    StreamTagDetailedResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        taggedStreams:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaggedStream'
+      required:
+        - id
+        - name
+        - description
+        - taggedStreams
+
+    TaggedStream:
+      type: object
+      properties:
+        streamId:
+          type: string
+        streamName:
+          type: string
+      required:
+        - streamId
+        - streamName
+
+    UpdateStreamTagRequest:
+      allOf:
+        - $ref: '#/components/schemas/CreateStreamTagRequest'
+
+    AlarmingAnalyticsSettingsDTO:
+      type: object
+      properties:
+        isEnabled:
+          type: boolean
+        nextEventCooldownSeconds:
+          type: integer
+      required:
+        - isEnabled
+        - nextEventCooldownSeconds
+
+    AnalyticsEventingSettingsRequest:
+      type: object
+      properties:
+        delayTimeSeconds:
+          type: integer
+        reportingSettings:
+          $ref: '#/components/schemas/ReportingAnalyticsSettingsDTO'
+        alarmingSettings:
+          $ref: '#/components/schemas/AlarmingAnalyticsSettingsDTO'
+      required:
+        - alarmingSettings
+        - delayTimeSeconds
+        - reportingSettings
+
+    ReportingAnalyticsSettingsDTO:
+      type: object
+      properties:
+        isEnabled:
+          type: boolean
+        analysedTimeFrameSeconds:
+          type: integer
+        cumulativeEventOccurrenceTime:
+          type: number
+        analysisIntervalSeconds:
+          type: integer
+      required:
+        - analysedTimeFrameSeconds
+        - analysisIntervalSeconds
+        - cumulativeEventOccurrenceTime
+        - isEnabled
+
+    AnalyticsEventingSettingsResponse:
+      allOf:
+        - $ref: '#/components/schemas/AnalyticsEventingSettingsRequest'
+
+  parameters:
+    StreamId:
+      name: streamId
+      in: path
+      required: true
+      schema:
+        type: string
+
+    AnalyticsTypeParam:
+      name: analyticsType
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/AnalyticsType'
+
+    TagId:
+      name: tagId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+  responses:
+    BadRequest:
+      description: Request validation failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ExceptionResponse'
+
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ExceptionResponse'
+
+    Forbidden:
+      description: Forbidden
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ExceptionResponse'
+
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ExceptionResponse'
+
+    InternalServerError:
+      description: Internal Server Error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ExceptionResponse'
+
+security:
+  - bearerAuth: [ ]

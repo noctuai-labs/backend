@@ -1,0 +1,5 @@
+{
+  "personDetectionThreshold": 0.9233712,
+  "headDetectionThreshold": 0.1315592,
+  "bedDetectionThreshold": 0.42821246
+}

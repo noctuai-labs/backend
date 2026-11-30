@@ -1,0 +1,12 @@
+{
+  "message": {
+    "payload": {
+      "appID": "302ca992-37ea-40b8-8a4b-7dc3315e90c4",
+      "details": null,
+      "requestID": "1b2c5850-ccf2-47be-a558-c4515325126d",
+      "status": "OK"
+    },
+    "system": "VPA",
+    "timestamp": "2023-11-02T14:13:30.136+00:00"
+  }
+}

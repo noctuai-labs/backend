@@ -1,0 +1,55 @@
+spring:
+  jpa:
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 100
+  flyway:
+    clean-disabled: false
+
+application:
+  mqtt:
+    clientId: test-mqtt-client-id-${random.uuid}
+    persistence-mode: in_memory
+  eventing:
+    reporting:
+      housekeeping:
+        initial-delay-seconds: 999999
+      persistence:
+        batch-save-interval-millis: 999999999
+  kafka:
+    consumer:
+      auto-offset-reset: earliest
+  licensing:
+    type: offline
+    offline:
+      license-token: dummy value replaced in tests
+    online:
+      functions-api:
+        url: "dummy value to ensure override"
+  vpa:
+    analytic-control:
+      response-timeout-millis: 10000
+  security:
+    use-default-admin-user: false
+    # lower values to avoid unnecessary memory and CPU overhead when hashing in tests
+    argon2:
+      memory: 256
+      iterations: 1
+      hash-length: 16
+      parallelism: 1
+    api:
+      api-keys:
+        - key: testApiKey
+          consumer: testConsumer
+
+test-application:
+  mock-license-service: false
+
+logging:
+  level:
+    kafka: WARN
+    state.change.logger: WARN
+    org.apache.kafka: ERROR
+    com.noctuai: DEBUG
+    com.noctuai.eventprocessor.kafka: INFO

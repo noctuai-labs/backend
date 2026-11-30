@@ -1,0 +1,45 @@
+def commiter = 'initial_value'
+pipeline {
+    agent {
+        label 'linux && docker && local && !gpu'
+    }
+    options {
+        // This is required if you want to clean before build
+        skipDefaultCheckout(true)
+    }
+
+    stages {
+        stage('scm clean & checkout') {
+            steps {
+                echo 'Cleaning Workspace and checking out project...'
+                cleanWs()
+                checkout scm
+            }
+        }
+
+        stage('Deploy standalone') {
+            steps {
+                script {
+                    withCredentials([
+                            azureServicePrincipal(credentialsId: '581df6ec-85d6-4af3-8c95-4737bba1143c',
+                                    subscriptionIdVariable: 'AZURE_SUBS_ID',
+                                    clientIdVariable: 'AZURE_CLIENT_ID',
+                                    clientSecretVariable: 'AZURE_CLIENT_SECRET',
+                                    tenantIdVariable: 'AZURE_TENANT_ID'),
+                            file(credentialsId: 'standalone-app-license-file', variable: 'licensenctpath')
+                    ]) {
+                        sh '''
+                            az login --service-principal -u $AZURE_CLIENT_ID -p $AZURE_CLIENT_SECRET -t $AZURE_TENANT_ID
+                            az account set --subscription $AZURE_SUBS_ID
+                            az aks get-credentials --admin --resource-group rg-nct-milestone --name aks-nct-milestone --overwrite-existing
+
+                            helm dep up ./integration/standalone/helm
+                            helm upgrade -i nct-standalone-integration -n standalone-integration --set-file license=$licensenctpath ./integration/standalone/helm
+                        '''
+
+                    }
+                }
+            }
+        }
+    }
+}

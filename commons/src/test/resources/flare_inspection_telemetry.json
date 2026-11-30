@@ -1,0 +1,70 @@
+{
+  "analytics": {
+    "flareinspection": {
+      "settings": {
+        "monitoringZones": {
+          "id_1": {
+            "roiRect": {
+              "topLeft": {
+                "x": 0.61,
+                "y": 0.70
+              },
+              "bottomRight": {
+                "x": 0.75,
+                "y": 0.90
+              }
+            }
+          }
+        },
+        "fireThreshold": 0.9,
+        "smokeThreshold": 0.8
+      },
+      "value": {
+        "monitoringZones": {
+          "id_1": {
+            "fire": {
+              "status": "DETECTED",
+              "confidence": 0.89,
+              "bbox": {
+                "bottomRight": {
+                  "x": 1.0,
+                  "y": 1.0
+                },
+                "topLeft": {
+                  "x": 0.0,
+                  "y": 0.0
+                }
+              }
+            },
+            "smoke": {
+              "status": "NOT_DETECTED",
+              "confidence": 0.23
+            }
+          },
+          "id_2": {
+            "fire": {
+              "status": "NOT_DETECTED",
+              "confidence": 0.0
+            },
+            "smoke": {
+              "status": "DETECTED",
+              "confidence": 0.95,
+              "bbox": {
+                "bottomRight": {
+                  "x": 1.0,
+                  "y": 1.0
+                },
+                "topLeft": {
+                  "x": 0.0,
+                  "y": 0.0
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "streamID": "5096a806-326c-11ed-a261-0242ac120002",
+  "timestamp": "2023-07-18T16:02:59.063829700+02:00"
+}

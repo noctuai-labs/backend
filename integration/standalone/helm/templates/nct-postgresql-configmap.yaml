@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nct-postgresql-initdb
+data:
+  nct-postgresql-initdb.sh: |
+    psql -U postgres postgres -c "CREATE USER {{ .Values.integrator.flyway.username }} WITH PASSWORD '$FLYWAY_PASSWORD';"
+    psql -U postgres postgres -c "ALTER USER {{ .Values.integrator.flyway.username }} CREATEDB;"
+    psql -U postgres postgres -c "CREATE USER {{ .Values.integrator.db.username }} WITH PASSWORD '$APP_PASSWORD';"
+    psql -U postgres postgres -c "CREATE DATABASE {{ .Values.integrator.db.name }};"
+    psql -U postgres postgres -c "GRANT ALL PRIVILEGES ON DATABASE {{ .Values.integrator.db.name }} TO {{ .Values.integrator.flyway.username }};"
+    psql -U postgres postgres -c "GRANT CONNECT ON DATABASE {{ .Values.integrator.db.name }} TO {{ .Values.integrator.db.username }};"
+    psql -U postgres {{ .Values.integrator.db.name }} -c "ALTER DEFAULT PRIVILEGES FOR USER {{ .Values.integrator.flyway.username }} IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO {{ .Values.integrator.db.username }};"
+    psql -U postgres postgres -c "ALTER DATABASE {{ .Values.integrator.db.name }} OWNER TO {{ .Values.integrator.flyway.username }};"
+    echo "Successfully initialized database!"

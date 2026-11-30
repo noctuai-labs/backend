@@ -1,0 +1,22 @@
+spring:
+  config:
+    activate:
+      on-profile: prod
+springdoc:
+  swagger-ui:
+    enabled: false
+  api-docs:
+    enabled: false
+application:
+  security:
+    jwt:
+      secret: ${JWT_SECRET}
+    admin:
+      email: ${ADMIN_EMAIL}
+      firstName: ${ADMIN_FIRST_NAME}
+      lastName: ${ADMIN_LAST_NAME}
+      password: ${ADMIN_PASSWORD}
+  licensing:
+    online:
+      functions-api:
+        url: ${LICENSING_SERVICE_URL:https://fa-nct-licensing-saas.azurewebsites.net/api}

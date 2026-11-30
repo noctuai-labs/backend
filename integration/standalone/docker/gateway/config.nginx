@@ -1,0 +1,29 @@
+upstream nct-backend {
+    server nct-backend:8080 weight=100 max_fails=5 fail_timeout=5;
+}
+
+upstream nct-frontend {
+    server nct-frontend weight=100 max_fails=5 fail_timeout=5;
+}
+
+server {
+    server_name localhost;
+    listen 80;
+
+    location / {
+        proxy_pass http://nct-frontend;
+    }
+
+    location /api/ {
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Prefix "/api";
+        proxy_set_header X-Forwarded-Server $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_buffering off;
+        add_header     Access-Control-Expose-Headers   Authorization;
+
+        proxy_pass http://nct-backend/;
+    }
+}

@@ -1,0 +1,95 @@
+{
+  "streamID": "acb7fac0-dde7-422b-9678-6a5cbe2778ce",
+  "analytics": {
+    "intruderDetection": {
+      "settings": {
+        "intruderDetectionThreshold": 0.9575
+      },
+      "value": {
+        "intruders": [
+          {
+            "detectionConfidence": 0.1759556,
+            "bbox": {
+              "topLeft": {
+                "x": 0.32905838,
+                "y": 0.8318289
+              },
+              "bottomRight": {
+                "x": 0.62991863,
+                "y": 0.12782124
+              }
+            }
+          },
+          {
+            "detectionConfidence": 0.14084142,
+            "bbox": {
+              "topLeft": {
+                "x": 0.3428726,
+                "y": 0.50982755
+              },
+              "bottomRight": {
+                "x": 0.4266325,
+                "y": 0.15064007
+              }
+            }
+          },
+          {
+            "detectionConfidence": 0.70229477,
+            "bbox": {
+              "topLeft": {
+                "x": 0.20210977,
+                "y": 0.77299356
+              },
+              "bottomRight": {
+                "x": 0.84106106,
+                "y": 0.17368563
+              }
+            }
+          }
+        ],
+        "others": [
+          {
+            "detectionConfidence": 0.1759556,
+            "bbox": {
+              "topLeft": {
+                "x": 0.32905838,
+                "y": 0.8318289
+              },
+              "bottomRight": {
+                "x": 0.62991863,
+                "y": 0.12782124
+              }
+            }
+          },
+          {
+            "detectionConfidence": 0.14084142,
+            "bbox": {
+              "topLeft": {
+                "x": 0.3428726,
+                "y": 0.50982755
+              },
+              "bottomRight": {
+                "x": 0.4266325,
+                "y": 0.15064007
+              }
+            }
+          },
+          {
+            "detectionConfidence": 0.70229477,
+            "bbox": {
+              "topLeft": {
+                "x": 0.20210977,
+                "y": 0.77299356
+              },
+              "bottomRight": {
+                "x": 0.84106106,
+                "y": 0.17368563
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "timestamp": "2024-02-02T14:21:24.283076+01:00"
+}

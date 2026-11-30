@@ -1,0 +1,151 @@
+version: '3.9'
+services:
+  # Utils
+  mosquitto:
+    image: registry.noctuai.com/nct/nct-mosquitto:1.0.0
+    restart: always
+    ports:
+      - "1883:1883"
+    networks:
+      - nct-network
+
+  zookeeper:
+    image: registry.noctuai.com/nct/nct-zookeeper:1.0.1
+    restart: always
+    environment:
+      ZOO_CLIENT_PORT: 2181
+    networks:
+      - nct-network
+    volumes:
+      - ./nct-zoo-data:/zookeeper
+
+  kafka:
+    image: registry.noctuai.com/nct/nct-kafka:1.0.1
+    restart: always
+    depends_on:
+      - zookeeper
+    networks:
+      nct-network:
+        ipv4_address: 172.20.0.5
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://172.20.0.5:9092
+      KAFKA_SECURITY_PROTOCOL: PLAINTEXT:PLAINTEXT
+      KAFKA_REBALANCE_DELAY: 0
+    volumes:
+      - ./nct-kafka-data:/kafka
+
+  postgres:
+    image: postgres:14.1-bullseye
+    restart: on-failure
+    hostname: postgresql
+    container_name: postgresql
+    ports:
+      - "5432:5432"
+    networks:
+      - nct-network
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      POSTGRES_DB: noctuai
+      PGDATA: /var/lib/postgresql/data
+      FLYWAY_USER: flyway
+      FLYWAY_PASSWORD: ${FLYWAY_PASSWORD}
+      APP_USER: integrator
+      APP_PASSWORD: ${APP_PASSWORD}
+      APP_DB: nctintegration
+    volumes:
+      - ./nct-pgdata:/var/lib/postgresql/data
+      # copy the sql script to create databases. Modify this script as needed or create more scripts at this dir
+      - ./initdb.sh:/docker-entrypoint-initdb.d/initdb.sh
+
+  # Integration
+  nct-backend:
+    image: registry.noctuai.com/nct/nct-standalone-integrator:latest
+    restart: "always"
+    deploy:
+      mode: replicated
+      replicas: 1
+    depends_on:
+      - postgres
+      - zookeeper
+      - kafka
+    networks:
+      - nct-network
+    environment:
+      JDBC_URL: jdbc:postgresql://postgres:5432/nctintegration
+      JDBC_USER: integrator
+      JDBC_PASSWORD: ${APP_PASSWORD}
+      FLYWAY_USER: flyway
+      FLYWAY_PASSWORD: ${FLYWAY_PASSWORD}
+      KAFKA_BOOTSTRAP_ADDRESS: "172.20.0.5:9092"
+      MQTT_SERVER: ${MQTT_SERVER}
+      MQTT_EVENT_TOPIC: ${MQTT_EVENT_TOPIC}
+      JWT_SECRET: ${JWT_SECRET}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_FIRST_NAME: ${ADMIN_FIRST_NAME}
+      ADMIN_LAST_NAME: ${ADMIN_LAST_NAME}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    volumes:
+      - ./license:/etc/nct-license:ro
+
+  nct-frontend:
+    image: registry.noctuai.com/nct/nct-mqtt-frontend:1.0.0
+    restart: "always"
+    deploy:
+      mode: replicated
+      replicas: 1
+    depends_on:
+      - nct-backend
+    networks:
+      - nct-network
+
+  nct-api-gateway:
+    image: registry.noctuai.com/nct/nct-nginx-bullseye:1.1.2
+    restart: "always"
+    deploy:
+      mode: replicated
+      replicas: 1
+    depends_on:
+      - nct-backend
+      - nct-frontend
+    networks:
+      - nct-network
+    ports:
+      - "80:80"
+    volumes:
+      - ./gateway:/etc/nginx/sites-enabled
+    entrypoint: ["nginx", "-g", "daemon off;"]
+
+  nct-vpa:
+    image: registry.noctuai.com/nct/nct-vpa:0.78.4
+    restart: "always"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ['0']
+              capabilities: [gpu]
+    depends_on:
+      - zookeeper
+      - kafka
+    networks:
+      - nct-network
+    environment:
+      BOOTSTRAP_SERVERS_ENV: "172.20.0.5:9092"
+      HOST_OS: "Windows"
+    volumes:
+      - ./vpa-data/engine_cache:/etc/noctuai/engine_cache
+    command: "video_processing_app"
+
+networks:
+  nct-network:
+    ipam:
+      driver: default
+      config:
+        - subnet: "172.20.0.0/24"
+

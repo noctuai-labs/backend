@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nct-standalone-frontend
+spec:
+  replicas: {{ .Values.replicas.frontend }}
+  selector:
+    matchLabels:
+      app: nct-standalone-frontend
+  template:
+    metadata:
+      labels:
+        app: nct-standalone-frontend
+        timestamp: {{ now | unixEpoch | quote }}
+    spec:
+      containers:
+        - name: nct-standalone-frontend
+          image: registry.noctuai.com/nct/nct-standalone-frontend:{{ .Values.frontend.version }}
+          ports:
+            - name: http
+              containerPort: 80
+      imagePullSecrets:
+        - name: regcred
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nct-standalone-frontend
+  annotations:
+    service.beta.kubernetes.io/azure-load-balancer-internal: "true"
+spec:
+  type: ClusterIP
+  selector:
+    app: nct-standalone-frontend
+  ports:
+    - name: web
+      port: 80
+      targetPort: 80
+      protocol: TCP

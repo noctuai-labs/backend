@@ -1,0 +1,37 @@
+{
+  "message": {
+    "payload": {
+      "appID": "7c0a59bb-8068-4140-9f0f-2219c7188bb0",
+      "requestID": "1b2c5850-ccf2-47be-a558-c4515325126d",
+      "streams": {
+        "870739a7-7b53-4037-83a3-56a56bc7a9eb": {
+          "stream": {
+            "uri": "file:///workspace/bpx_flare_10.mp4"
+          },
+          "analytics": {
+            "FlareInspection": {
+              "fireThreshold": 0.8,
+              "smokeThreshold": 0.7,
+              "monitoringZones": {
+                "id_1": {
+                  "roiRect": {
+                    "bottomRight": {
+                      "x": 0.9,
+                      "y": 1
+                    },
+                    "topLeft": {
+                      "x": 0.3,
+                      "y": 0.3
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "system": "VPA",
+    "timestamp": "2023-11-02T13:24:40.478+00:00"
+  }
+}

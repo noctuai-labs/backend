@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nct-mosquitto
+spec:
+  replicas: {{ .Values.replicas.mosquitto }}
+  selector:
+    matchLabels:
+      app: nct-mosquitto
+  template:
+    metadata:
+      labels:
+        app: nct-mosquitto
+        timestamp: {{ now | unixEpoch | quote }}
+    spec:
+      containers:
+        - name: nct-mosquitto
+          image: eclipse-mosquitto:2.0.15
+          ports:
+            - name: mqtt
+              containerPort: 1883
+          volumeMounts:
+            - name: nct-mosquitto-conf
+              mountPath: /mosquitto/config
+      volumes:
+        - name: nct-mosquitto-conf
+          configMap:
+            name: nct-mosquitto-configmap
+
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nct-mosquitto
+  annotations:
+    service.beta.kubernetes.io/azure-load-balancer-internal: "true"
+spec:
+  type: ClusterIP
+  selector:
+    app: nct-mosquitto
+  ports:
+    - name: mqtt
+      port: 1883
+      targetPort: 1883
+      protocol: TCP

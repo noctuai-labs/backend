@@ -1,0 +1,96 @@
+replicas:
+  integrator: 1
+  frontend: 1
+  mosquitto: 1
+
+externalIP: 10.1.0.102
+
+licensePath: /etc/nct-license
+
+integrator:
+  version: latest
+  flyway:
+    username: flyway
+  db:
+    name: nctintegrationstandalone
+    username: integrator
+  kafka:
+    bootstrapAddress: kafka-standalone:9092
+    groupId: nct-bmvs-integrator
+  mqtt:
+    server: tcp://nct-mosquitto:1883
+  topics:
+    telemetry: Telemetry
+    vpaHeartbeat: Heartbeat
+    vpaStart: Startup
+    vpaStreamStatus: StreamStatus
+    vpaAnalyticsSettings: Analytic
+    vpaPoisonPill: PoisonPill
+    vpaError: VpaErrorTopic
+  analytics:
+    availableAnalytics: FireSmoke
+  jwt:
+    secret: ""
+  admin:
+    email: admin@example.com
+    firstName: admin
+    lastName: admin
+    password: ""
+    mustChangePassword: false
+  rtspStreamer:
+    api:
+      url: http://10.1.0.91:8080
+      streamAddEndpoint: /v1/config/paths/add
+      streamRemoveEndpoint: /v1/config/paths/remove
+  ffprobe:
+    timeoutMicroseconds: 8000000
+
+frontend:
+  version: latest
+
+postgresql:
+  fullnameOverride: postgresql-standalone
+  auth:
+    existingSecret: nct-postgresql-secret
+  containerPorts:
+    postgresql: 5432
+  primary:
+    extraEnvVars:
+      - name: FLYWAY_PASSWORD
+        valueFrom:
+          secretKeyRef:
+            name: nct-postgresql-secret
+            key: flyway-password
+      - name: APP_PASSWORD
+        valueFrom:
+          secretKeyRef:
+            name: nct-postgresql-secret
+            key: app-password
+      - name: PGPASSWORD
+        valueFrom:
+          secretKeyRef:
+            name: nct-postgresql-secret
+            key: postgres-password
+    initdb:
+      scriptsConfigMap: nct-postgresql-initdb
+
+ingress-nginx:
+  controller:
+    enableSnippets: true
+    ingressClass: nct-standalone-nginx
+    ingressClassResource:
+      name: nct-standalone-nginx
+    service:
+      loadBalancerIP: 10.1.0.102
+      externalIPs:
+        - 10.1.0.102
+      annotations:
+        service.beta.kubernetes.io/azure-load-balancer-internal: "true"
+
+kafka:
+  fullnameOverride: kafka-standalone
+  containerPorts:
+    client: 9092
+
+zookeeper:
+  fullnameOverride: zookeeper-standalone

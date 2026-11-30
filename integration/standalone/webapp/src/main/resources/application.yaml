@@ -1,0 +1,147 @@
+server:
+  forward-headers-strategy: framework
+spring:
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: ${JDBC_URL:jdbc:postgresql://localhost:5432/nctintegration}
+    username: ${JDBC_USER:integrator}
+    password: ${JDBC_PASSWORD}
+  flyway:
+    url: ${JDBC_URL:jdbc:postgresql://localhost:5432/nctintegration}
+    user: ${FLYWAY_USER:flyway}
+    password: ${FLYWAY_PASSWORD}
+    locations: classpath:migration
+    out-of-order: ${FLYWAY_OUT_OF_ORDER:true}
+  jpa:
+    open-in-view: false #https://github.com/spring-projects/spring-boot/issues/7107
+    hibernate:
+      jdbc:
+        batch_size: 500
+
+application:
+  security:
+    api:
+      api-keys:
+        - key: 186055e2-9632-4379-8450-b95987171701
+          consumer: nct-reporting-service
+    argon2:
+      salt-length: 16
+      hash-length: 32
+      parallelism: 2
+      memory: 65535
+      iterations: 3
+    jwt:
+      secret: ${JWT_SECRET}
+      expiration-time-minutes: ${JWT_EXPIRATION_TIME_MINUTES:15}
+    admin:
+      email: ${ADMIN_EMAIL:admin@example.com}
+      firstName: ${ADMIN_FIRST_NAME:admin}
+      lastName: ${ADMIN_LAST_NAME:admin}
+      password: ${ADMIN_PASSWORD}
+      mustChangePassword: ${ADMIN_PASSWORD_CHANGE:true}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_ADDRESS:localhost:9092}
+    consumer:
+      group-id: ${KAFKA_CONSUMER_GROUP_ID:nct-standalone}
+    topics:
+      inbound:
+        telemetry: ${TELEMETRY_TOPIC:Telemetry}
+        vpa-heartbeat: ${VPA_HEARTBEAT_TOPIC:Heartbeat}
+        vpa-start: ${VPA_START_TOPIC:Startup}
+        vpa-stream-status: ${VPA_STREAM_STATUS_TOPIC:StreamStatus}
+        vpa-license-request: ${VPA_LICENSE_REQUEST_TOPIC:LicenseRequest}
+        vpa-analytic-control-response: ${VPA_ANALYTIC_CONTROL_RESPONSE_TOPIC:AnalyticControlResponse}
+      outbound:
+        vpa-analytic-control-request: ${VPA_ANALYTIC_CONTROL_REQUEST_TOPIC:AnalyticControl}
+        vpa-license-response: ${VPA_LICENSE_RESPONSE_TOPIC:LicenseResponse}
+        vpa-poison-pill: ${VPA_POISON_PILL_TOPIC:PoisonPill}
+        alarming-event: ${NCT_ALARMING_EVENT_TOPIC:AlarmingEvent}
+        alarm-ended: ${NCT_ALARM_ENDED_TOPIC:AlarmEnded}
+
+  mqtt:
+    server: ${MQTT_SERVER:tcp://localhost:1883}
+    clientId: ${MQTT_CLIENT_ID:nct-standalone}
+    username: ${MQTT_USERNAME:}
+    password: ${MQTT_PASSWORD:}
+    QoS: ${MQTT_QOS:1}
+    retained: ${MQTT_RETAINED:false}
+    topics:
+      analytics-alarming:
+        fall-detection: ${MQTT_ANALYTICS_ALARMING_FALL_DETECTION:alarming.fall-detection}
+        fire-smoke: ${MQTT_ANALYTICS_ALARMING_FIRE_SMOKE:alarming.fire-smoke}
+        fire-smoke-tunnel: ${MQTT_ANALYTICS_ALARMING_FIRE_SMOKE_TUNNEL:alarming.fire-smoke-tunnel}
+        flare-inspection: ${MQTT_ANALYTICS_ALARMING_FLARE_INSPECTION:alarming.flare-inspection}
+        ppe: ${MQTT_ANALYTICS_ALARMING_PPE:alarming.ppe}
+        intruder-detection: ${MQTT_ANALYTICS_ALARMING_INTRUDER_DETECTION:alarming.intruder-detection}
+      analytics-reporting:
+        fire-smoke-tunnel: ${MQTT_ANALYTICS_REPORTING_FIRE_SMOKE_TUNNEL:reporting.fire-smoke-tunnel}
+        fire-smoke: ${MQTT_ANALYTICS_REPORTING_FIRE_SMOKE:reporting.fire-smoke}
+        ppe: ${MQTT_ANALYTICS_REPORTING_PPE:reporting.ppe}
+        flare-inspection: ${MQTT_ANALYTICS_REPORTING_FLARE_INSPECTION:reporting.flare-inspection}
+        intruder-detection: ${MQTT_ANALYTICS_REPORTING_INTRUDER_DETECTION:reporting.intruder-detection}
+  heartbeat:
+    maxPingTimeoutMs: ${VPA_HEARTBEAT_TIMEOUT:20000}
+  licensing:
+    type: ${LICENSING_TYPE:online} # [online, offline]
+    online:
+      license-key: ${LICENSE_KEY:testLicenseKey}
+      decryption-public-key: ${LICENSING_PUBLIC_KEY:testDecryptionPublicKey}
+      functions-api:
+        url: ${LICENSING_SERVICE_URL:https://fa-nct-licensing-saas-dev-linux.azurewebsites.net/api}
+        initEndpoint: /licenses/initialize
+        refreshEndpoint: /licenses/refresh-token
+        backoffRefreshIntervalSeconds: ${LICENSING_REFRESH_BACKOFF_INTERVAL:10}
+        maximumRefreshBackoffSeconds: ${LICENSING_REFRESH_MAX_BACKOFF:600}
+        backoffInitializationIntervalSeconds: ${LICENSING_INIT_BACKOFF_INTERVAL:2}
+        maximumInitializationBackoffSeconds: ${LICENSING_INIT_MAX_BACKOFF:10}
+        responseTimeoutSeconds: ${LICENSING_RESPONSE_TIMEOUT:120}
+    offline:
+      license-token: ${LICENSING_OFFLINE_TOKEN}
+  bed-exit:
+    detection:
+      thresholds:
+        body-in-bed-factor:
+          standard: 0.7
+          bottom-center-in-bed: 0.2
+    smoothing:
+      threshold: ${BED_EXIT_SMOOTHING_THRESHOLD:0.5} # 0 to 1
+      windowSize: ${BED_EXIT_SMOOTHING_WINDOW_SIZE:5} #telemetryNumber
+  fall-detection:
+    smoothing:
+      exponential-rate: ${FALL_DETECTION_EXPONENTIAL_SMOOTHING_FACTOR:0.85} # 0.0 to 1.0
+  intruder-detection:
+    smoothing:
+      exponential-rate: ${INTRUDER_DETECTION_EXPONENTIAL_SMOOTHING_FACTOR:0.85} # 0.0 to 1.0
+  rtsp-streamer:
+    api:
+      rtsp-url: ${RTSP_STREAMER_URL:rtsp://localhost:8554}
+      api-url: ${RTSP_STREAMER_API_URL:http://localhost:8080}
+    house-keeping:
+      scheduler:
+        cron: ${RTSP_STREAMER_HOUSE_KEEPING_CRON:0 0 */1 * * *}
+  ffprobe:
+    timeout-microseconds: ${FFPROBE_VERIFICATION_TIMEOUT:8000000}
+    retry-delay-min: ${FFPROBE_RETRY_DELAY_MIN:1000}
+    retry-delay-max: ${FFPROBE_RETRY_DELAY_MIN:5000}
+    retryable-errors:
+      - error-code: ${FFPROBE_RETRYABLE_ERROR_CODES:-1094995529}
+        number-of-retries: ${FFPROBE_NUMBER_OF_RETRIES:5}
+  eventing:
+    reporting:
+      max-analysed-time-frame-size-seconds: ${MAX_ANALYSED_TIME_FRAME_SIZE:10800}
+      allocated-processing-threads: ${ALLOCATED_REPORT_PROCESSING_THREADS:20}
+      persistence:
+        batch-save-interval-millis: ${TELEMETRY_BATCH_SAVE_INTERVAL_MILLIS:5000}
+      housekeeping:
+        max-delete-batch-size: ${TELEMETRY_HOUSEKEEPING_MAX_DELETE_BATCH_SIZE:5000}
+        scheduling-fixed-rate-seconds: ${TELEMETRY_HOUSEKEEPING_SCHEDULER_FIXED_RATE_SECONDS:1800}
+        initial-delay-seconds: ${TELEMETRY_HOUSEKEEPING_SCHEDULER_INITIAL_DELAY_SECONDS:0}
+  vpa:
+    analytic-control:
+      response-timeout-millis: ${ANALYTIC_CONTROL_RESPONSE_TIMEOUT_MILLIS:5000}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: [ "health", "prometheus" ]
